@@ -1,0 +1,172 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    background: #e8f2f3;
+    color: #103d49;
+    font-family: Nunito, "Segoe UI", sans-serif;
+}
+
+button { font: inherit; cursor: pointer; }
+button:focus-visible, canvas:focus-visible {
+    outline: 3px solid #e39822;
+    outline-offset: 2px;
+}
+
+.game-container {
+    position: relative;
+    width: min(560px, 100%, 66.6667vh);
+    width: min(560px, 100%, 66.6667dvh);
+}
+
+#canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #4fa7e2;
+    touch-action: manipulation;
+}
+
+.game-button {
+    border: 1px solid #195361;
+    border-radius: 12px;
+    padding: 0.65rem 1rem;
+    background: #fffefa;
+    color: #103d49;
+    font-weight: 700;
+    box-shadow: 0 3px 0 #195361;
+}
+
+.game-button:hover { background: #e3f8f1; }
+#MenuBtn {
+    position: absolute;
+    top: 3%;
+    right: 4%;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+#restartBtn, #swimHint {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+}
+
+#restartBtn { top: 50%; }
+#swimHint {
+    top: 68%;
+    margin: 0;
+    padding: 0.4rem 0.85rem;
+    border-radius: 2rem;
+    color: white;
+    background: #195672;
+    font-size: 0.875rem;
+    pointer-events: none;
+}
+
+#fishMenu {
+    width: min(27rem, calc(100% - 1.5rem));
+    max-height: calc(100% - 1.5rem);
+    padding: clamp(0.85rem, 3vw, 1.35rem);
+    border: 1px solid #98c5c5;
+    border-radius: 20px;
+    background: #f5faf8;
+    color: #103d49;
+    box-shadow: 0 12px 40px #0a36434d;
+}
+
+#fishMenu::backdrop { background: rgb(8 44 60 / 62%); }
+.menu-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.menu-heading h2 { margin: 0; font-size: clamp(1.3rem, 4vw, 1.65rem); }
+.close-menu {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: #e1efec;
+    color: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.close-menu:hover { background: #cbe5df; }
+.MenuGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+}
+
+.fish-option { position: relative; cursor: pointer; }
+.fish-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.fish-card {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.6rem 0.2rem;
+    border: 2px solid #cfdfdc;
+    border-radius: 12px;
+    background: white;
+    font-size: clamp(0.75rem, 2.8vw, 0.9rem);
+    font-weight: 650;
+    text-align: center;
+}
+
+.fish-card img {
+    width: clamp(2.4rem, 8vh, 4.1rem);
+    height: clamp(2.4rem, 8vh, 4.1rem);
+    object-fit: contain;
+}
+
+.fish-option:hover .fish-card { border-color: #75a9a2; }
+.fish-option input:checked + .fish-card { border-color: #087768; background: #ddf5eb; }
+.fish-option input:checked + .fish-card::after {
+    content: "";
+    position: absolute;
+    top: 0.4rem;
+    right: 0.55rem;
+    width: 0.25rem;
+    height: 0.5rem;
+    border: solid #087768;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.fish-option input:focus-visible + .fish-card {
+    outline: 3px solid #e39822;
+    outline-offset: 1px;
+}
+
+.use-fish {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.75rem;
+    border: 0;
+    border-radius: 12px;
+    background: #096c61;
+    color: white;
+    font-weight: 700;
+}
+
+.use-fish:hover { background: #07584f; }
