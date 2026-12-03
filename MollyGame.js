@@ -38,7 +38,7 @@ function drawBackground(elapsed) {
         backgroundOffset += backgroundSpeed * (elapsed / 1000);
         backgroundOffset %= drawWidth;
 
-        floorX += pipeSpeed; // pipeSpeed is -3, so the floor moves left.
+        floorX += NetsSpeed; // NetsSpeed is -3, so the floor moves left.
         if (floorX <= -width) {
             floorX += width;
         }
@@ -75,14 +75,14 @@ function getSavedFish() {
 }
 
 const fish = { x: 50, y: height / 2, width: 80, height: 80, HitboxWidth: 70, HitboxHeight: 70 };
-const pipeArr = [];
-const topPipeImage = loadImage('images/topPipe.png');
-const bottomPipeImage = loadImage('images/bottomPipe.png');
-const pipeWidth = 84;
-const pipeHeight = 712;
-const pipeGap = 200;
-const pipeSpeed = -3;
-const pipeInterval = 1700;
+const NetsArr = [];
+const topNetsImage = loadImage('images/Nets/topNet.png');
+const bottomNetsImage = loadImage('images/Nets/bottomNet.png');
+const NetsWidth = 84;
+const NetsHeight = 712;
+const NetsGap = 200;
+const NetsSpeed = -3;
+const NetsInterval = 1700;
 const gravity = 0.3;
 const totalFrames = 3;
 const animationSpeed = 10;
@@ -97,7 +97,7 @@ let isGameOver = false;
 let isGameStarted = false;
 let score = 0;
 let velocityY = 0;
-let pipeElapsed = 0;
+let NetsElapsed = 0;
 let lastFrameTime = null;
 
 function useFish(strain) {
@@ -161,11 +161,11 @@ function drawFish() {
     }
 }
 
-function placePipe() {
-    const topY = -pipeHeight / 4 - Math.random() * (pipeHeight / 2);
-    pipeArr.push(
-        { image: topPipeImage, x: width, y: topY, width: pipeWidth, height: pipeHeight, passed: false },
-        { image: bottomPipeImage, x: width, y: topY + pipeHeight + pipeGap, width: pipeWidth, height: pipeHeight, passed: false }
+function placeNets() {
+    const topY = -NetsHeight / 4 - Math.random() * (NetsHeight / 2);
+    NetsArr.push(
+        { image: topNetsImage, x: width, y: topY, width: NetsWidth, height: NetsHeight, passed: false },
+        { image: bottomNetsImage, x: width, y: topY + NetsHeight + NetsGap, width: NetsWidth, height: NetsHeight, passed: false }
     );
 }
 
@@ -190,24 +190,24 @@ function advanceRound(elapsed) {
         return;
     }
 
-    pipeElapsed += elapsed;
-    if (pipeElapsed >= pipeInterval) {
-        pipeElapsed %= pipeInterval;
-        placePipe();
+    NetsElapsed += elapsed;
+    if (NetsElapsed >= NetsInterval) {
+        NetsElapsed %= NetsInterval;
+        placeNets();
     }
 
-    for (const pipe of pipeArr) {
-        pipe.x += pipeSpeed;
-        if (detectCollision(fish, pipe)) {
+    for (const Nets of NetsArr) {
+        Nets.x += NetsSpeed;
+        if (detectCollision(fish, Nets)) {
             console.log(fish,'Collision detected!');
             endGame();
-        } else if (!pipe.passed && pipe.x + pipe.width < fish.x) {
+        } else if (!Nets.passed && Nets.x + Nets.width < fish.x) {
             score += 0.5;
-            pipe.passed = true;
+            Nets.passed = true;
         }
     }
-    while (pipeArr.length && pipeArr[0].x + pipeArr[0].width < 0) {
-        pipeArr.shift();
+    while (NetsArr.length && NetsArr[0].x + NetsArr[0].width < 0) {
+        NetsArr.shift();
     }
 }
 
@@ -228,9 +228,9 @@ function update(timestamp) {
 
     ctx.clearRect(0, 0, width, height);
     drawBackground(elapsed); //background moves with elapsed time
-    for (const pipe of pipeArr) {
-        if (imageReady(pipe.image)) {
-            ctx.drawImage(pipe.image, pipe.x, pipe.y, pipe.width, pipe.height);
+    for (const Nets of NetsArr) {
+        if (imageReady(Nets.image)) {
+            ctx.drawImage(Nets.image, Nets.x, Nets.y, Nets.width, Nets.height);
         }
     }
     
@@ -274,8 +274,8 @@ function restartGame() {
     isGameStarted = false;
     fish.y = height / 2;
     velocityY = 0;
-    pipeArr.length = 0;
-    pipeElapsed = 0;
+    NetsArr.length = 0;
+    NetsElapsed = 0;
     lastFrameTime = null;
     restartButton.hidden = true;
     swimHint.hidden = false;
