@@ -1,5 +1,6 @@
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
+ctx.font = getComputedStyle(canvas).font;
 const width = canvas.width;
 const height = canvas.height;
 const menuButton = document.getElementById('MenuBtn');
@@ -242,7 +243,6 @@ function update(timestamp) {
     }
     drawFish();
     ctx.fillStyle = 'white';
-    ctx.font = '60px Arial';
     ctx.textAlign = 'center';
     ctx.strokeStyle = 'black';
     ctx.lineWidth = 5;

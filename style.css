@@ -15,7 +15,9 @@ body {
     place-items: center;
     background: #e8f2f3;
     color: #103d49;
-    font-family: Nunito, "Segoe UI", sans-serif;
+    font-family: "Molly Pixel", monospace;
+    font-weight: 900;
+    line-height: 1.35;
 }
 
 button { font: inherit; cursor: pointer; }
@@ -35,6 +37,7 @@ button:focus-visible, canvas:focus-visible {
     display: block;
     width: 100%;
     height: auto;
+    font-size: 60px;
     background: #4fa7e2;
     touch-action: manipulation;
 }
@@ -45,7 +48,6 @@ button:focus-visible, canvas:focus-visible {
     padding: 0.65rem 1rem;
     background: #fffefa;
     color: #103d49;
-    font-weight: 700;
     box-shadow: 0 3px 0 #195361;
 }
 
@@ -73,7 +75,8 @@ button:focus-visible, canvas:focus-visible {
 
 #gameOverTitle {
     margin: 0;
-    font: 900 11cqw/1 "Molly Pixel", "Arial Black", monospace;
+    font-size: 11cqw;
+    line-height: 1;
     text-transform: uppercase;
     white-space: nowrap;
     transform: scaleX(0.85);
@@ -93,8 +96,10 @@ button:focus-visible, canvas:focus-visible {
     position: absolute;
     left: 50%;
     transform: translate(-50%, -50%);
-    white-space: nowrap;
     top: 68%;
+    width: max-content;
+    max-width: calc(100% - 1rem);
+    text-align: center;
     margin: 0;
     padding: 0.4rem 0.85rem;
     border-radius: 2rem;
@@ -163,7 +168,6 @@ button:focus-visible, canvas:focus-visible {
     border-radius: 12px;
     background: white;
     font-size: clamp(0.75rem, 2.8vw, 0.9rem);
-    font-weight: 650;
     text-align: center;
 }
 
@@ -200,7 +204,6 @@ button:focus-visible, canvas:focus-visible {
     border-radius: 12px;
     background: #096c61;
     color: white;
-    font-weight: 700;
 }
 
 .use-fish:hover { background: #07584f; }
