@@ -1,3 +1,10 @@
+@font-face {
+    font-family: "Molly Pixel";
+    src: url("fonts/molly-pixel.woff") format("woff");
+    font-weight: 900;
+    font-display: swap;
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -19,6 +26,7 @@ button:focus-visible, canvas:focus-visible {
 
 .game-container {
     position: relative;
+    container-type: inline-size;
     width: min(560px, 100%, 66.6667vh);
     width: min(560px, 100%, 66.6667dvh);
 }
@@ -44,6 +52,7 @@ button:focus-visible, canvas:focus-visible {
 .game-button:hover { background: #e3f8f1; }
 #MenuBtn {
     position: absolute;
+    z-index: 1;
     top: 3%;
     right: 4%;
     display: flex;
@@ -51,15 +60,40 @@ button:focus-visible, canvas:focus-visible {
     gap: 0.45rem;
 }
 
-#restartBtn, #swimHint {
+#gameOverScreen:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5cqw;
+    background: rgb(5 23 34 / 66%);
+}
+
+#gameOverTitle {
+    margin: 0;
+    font: 900 11cqw/1 "Molly Pixel", "Arial Black", monospace;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: scaleX(0.85);
+    color: #e62e2b;
+    text-shadow: 0 0.065em #a11f30;
+    filter: drop-shadow(0.045em 0 0 #fff8ec) drop-shadow(-0.045em 0 0 #fff8ec)
+            drop-shadow(0 0.045em 0 #fff8ec) drop-shadow(0 -0.045em 0 #fff8ec)
+            drop-shadow(0 0.065em 0 #162633);
+}
+
+#restartBtn {
+    border-radius: 4px;
+    box-shadow: 0 4px 0 #103d49;
+}
+
+#swimHint {
     position: absolute;
     left: 50%;
     transform: translate(-50%, -50%);
     white-space: nowrap;
-}
-
-#restartBtn { top: 50%; }
-#swimHint {
     top: 68%;
     margin: 0;
     padding: 0.4rem 0.85rem;

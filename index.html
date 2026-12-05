@@ -14,7 +14,10 @@
             <span aria-hidden="true">☰</span> Menu
         </button>
         <p id="swimHint">Tap or press Space to swim</p>
-        <button type="button" class="game-button" id="restartBtn" hidden>Restart Game</button>
+        <section id="gameOverScreen" aria-labelledby="gameOverTitle" hidden>
+            <h1 id="gameOverTitle">Game Over</h1>
+            <button type="button" class="game-button" id="restartBtn" aria-describedby="gameOverTitle">Restart Game</button>
+        </section>
     </main>
 
     <dialog id="fishMenu" aria-labelledby="fishMenuTitle">

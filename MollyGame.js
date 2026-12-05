@@ -6,6 +6,7 @@ const menuButton = document.getElementById('MenuBtn');
 const fishMenu = document.getElementById('fishMenu');
 const fishForm = document.getElementById('fishForm');
 const menuGrid = fishForm.querySelector('.MenuGrid');
+const gameOverScreen = document.getElementById('gameOverScreen');
 const restartButton = document.getElementById('restartBtn');
 const swimHint = document.getElementById('swimHint');
 const backgroundImage = loadImage('images/Background/BBG.png');
@@ -178,7 +179,8 @@ function detectCollision(a, b) {
 
 function endGame() {
     isGameOver = true;
-    restartButton.hidden = false;
+    gameOverScreen.hidden = false;
+    restartButton.focus({ preventScroll: true });
 }
 
 function advanceRound(elapsed) {
@@ -277,7 +279,7 @@ function restartGame() {
     NetsArr.length = 0;
     NetsElapsed = 0;
     lastFrameTime = null;
-    restartButton.hidden = true;
+    gameOverScreen.hidden = true;
     swimHint.hidden = false;
     canvas.focus({ preventScroll: true });
 }

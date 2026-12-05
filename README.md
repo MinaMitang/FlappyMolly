@@ -4,7 +4,7 @@ Flappy Molly is a browser game where you guide a molly fish through gaps between
 
 ## Run the game
 
-Clone the repository or download and extract the ZIP. Open `index.html` in your browser. Keep the `images/` folder, `style.css`, and `MollyGame.js` alongside it so the page can load the artwork and game code.
+Clone the repository or download and extract the ZIP. Open `index.html` in your browser. Keep `images/`, `fonts/`, `style.css`, and `MollyGame.js` alongside it so the game can load its artwork, lettering, and controls.
 
 ## How to play
 
