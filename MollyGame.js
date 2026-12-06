@@ -76,7 +76,15 @@ function getSavedFish() {
         || playerFish.find(strain => strain.name === 'Pikachu');
 }
 
-const fish = { x: 50, y: height / 2, width: 80, height: 80, HitboxWidth: 70, HitboxHeight: 70 };
+const fish = {
+    x: 50,
+    y: height / 2,
+    width: 80,
+    height: 80,
+    hitboxRadius: 35,
+    get centerX() { return this.x + this.width / 2; },
+    get centerY() { return this.y + this.height / 2; }
+};
 const NetsArr = [];
 const topNetsImage = loadImage('images/Nets/topNet.png');
 const bottomNetsImage = loadImage('images/Nets/bottomNet.png');
@@ -171,11 +179,11 @@ function placeNets() {
     );
 }
 
-function detectCollision(a, b) {
-    return a.x < b.x + b.width &&
-        a.x + a.HitboxWidth > b.x &&
-        a.y < b.y + b.height &&
-        a.y + a.HitboxHeight > b.y;
+function detectCollision(player, net) {
+    const closestX = Math.max(net.x, Math.min(player.centerX, net.x + net.width));
+    const closestY = Math.max(net.y, Math.min(player.centerY, net.y + net.height));
+    const distance = Math.hypot(player.centerX - closestX, player.centerY - closestY);
+    return distance <= player.hitboxRadius;
 }
 
 function endGame() {
@@ -188,8 +196,9 @@ function endGame() {
 function advanceRound(elapsed) {
     velocityY += gravity;
     fish.y = Math.max(0, fish.y + velocityY);
-    if (fish.y + fish.height >= height) {
-        fish.y = height - fish.height;
+    const hitboxBottom = fish.centerY + fish.hitboxRadius;
+    if (hitboxBottom >= height) {
+        fish.y -= hitboxBottom - height;
         endGame();
         return;
     }
@@ -243,6 +252,17 @@ function update(timestamp) {
         ctx.drawImage(floorBackgroundImage, floorX + width, floorY, width, floorHeight);
     }
     drawFish();
+/* making hitbox visible for testing purposes
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 0, 0, 0.2)';
+    ctx.strokeStyle = '#ff0000';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(fish.centerX, fish.centerY, fish.hitboxRadius, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+*/
     ctx.fillStyle = 'white';
     ctx.textAlign = 'center';
     ctx.strokeStyle = 'black';
