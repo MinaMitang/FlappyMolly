@@ -124,6 +124,7 @@ menuGrid.innerHTML = playerFish.map(strain => `
 useFish(getSavedFish());
 
 menuButton.addEventListener('click', () => {
+    if (menuButton.hidden) return;
     fishForm.elements.strain.value = selectedStrain.name;
     fishMenu.showModal();
     menuGrid.querySelector('input:checked').focus();
@@ -148,7 +149,6 @@ fishForm.addEventListener('submit', event => {
 
 fishMenu.addEventListener('close', () => {
     lastFrameTime = null;
-    if (isGameStarted && !isGameOver) canvas.focus({ preventScroll: true });
 });
 
 function drawFish() {
@@ -180,6 +180,7 @@ function detectCollision(a, b) {
 
 function endGame() {
     isGameOver = true;
+    menuButton.hidden = false;
     gameOverScreen.hidden = false;
     restartButton.focus({ preventScroll: true });
 }
@@ -253,8 +254,12 @@ function update(timestamp) {
 
 function flap() {
     if (fishMenu.open || isGameOver) return;
-    isGameStarted = true;
-    swimHint.hidden = true;
+    if (!isGameStarted) {
+        isGameStarted = true;
+        menuButton.hidden = true;
+        swimHint.hidden = true;
+        canvas.focus({ preventScroll: true });
+    }
     if (fish.y > 0) velocityY = -6;
 }
 
@@ -280,6 +285,7 @@ function restartGame() {
     NetsElapsed = 0;
     lastFrameTime = null;
     gameOverScreen.hidden = true;
+    menuButton.hidden = false;
     swimHint.hidden = false;
     canvas.focus({ preventScroll: true });
 }

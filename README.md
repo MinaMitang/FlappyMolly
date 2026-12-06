@@ -11,7 +11,7 @@ Clone the repository or download and extract the ZIP. Open `index.html` in your 
 | Action | Control |
 | --- | --- |
 | Start or swim up | Press **Space**, **W**, or **Up Arrow**, or click or tap the play area. The fish sinks between inputs. |
-| Choose a fish | Open **Menu**, pick one of the nine molly strains, then select **Use this fish**. The round pauses while the menu is open. |
+| Choose a fish | Before your first swim or after game over, open **Menu**, pick one of the nine molly strains, then select **Use this fish**. |
 | Play again | Select **Restart Game** after a loss, then use a swim control to start the next round. |
 
 The game saves your chosen strain when browser storage is available.

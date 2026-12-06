@@ -52,7 +52,7 @@ button:focus-visible, canvas:focus-visible {
 }
 
 .game-button:hover { background: #e3f8f1; }
-#MenuBtn {
+#MenuBtn:not([hidden]) {
     position: absolute;
     z-index: 1;
     top: 3%;
