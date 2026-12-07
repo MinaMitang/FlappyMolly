@@ -19,6 +19,10 @@ const floorHeight = Math.round(width / 3);
 const floorY = height - floorHeight;
 let floorX = 0;
 
+const scoreSound = new Audio('./SFX/bubble-sound.mp3');
+scoreSound.preload = 'auto';
+scoreSound.volume = 0.5;
+
 const playerFish = [
     { name: 'Trico RedHead', image: 'images/TricoRH/TRH.png', sprite: 'images/TricoRH/TRHSprite.png' },
     { name: 'Sakura', image: 'images/Sakura/Sakura.png', sprite: 'images/Sakura/SakuraSprite.png', deadImage: 'images/Sakura/DeadSakura.png' },
@@ -240,6 +244,12 @@ function advanceRound(elapsed) {
         } else if (!Nets.passed && Nets.x + Nets.width < fish.x) {
             score += 0.5;
             Nets.passed = true;
+            if (Number.isInteger(score)) {
+                scoreSound.currentTime = 0;
+                scoreSound.play().catch(error => {
+                    console.warn('Could not play the score sound', error);
+                });
+            }
         }
     }
     if (score > highScore) updateHighScore();
