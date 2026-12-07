@@ -10,6 +10,7 @@ const menuGrid = fishForm.querySelector('.MenuGrid');
 const gameOverScreen = document.getElementById('gameOverScreen');
 const restartButton = document.getElementById('restartBtn');
 const swimHint = document.getElementById('swimHint');
+const highScoreValue = document.getElementById('highScore');
 const backgroundImage = loadImage('images/Background/BBG.png');
 const floorBackgroundImage = loadImage('images/Background/Floor.png');
 const backgroundSpeed = 40;
@@ -54,6 +55,7 @@ function drawBackground(elapsed) {
 
 
 const strainStorageKey = 'flappyMolly.fishStrain';
+const highScoreStorageKey = 'flappyMolly.highScore';
 
 function loadImage(src) {
     const image = new Image();
@@ -106,9 +108,25 @@ let frameCounter = 0;
 let isGameOver = false;
 let isGameStarted = false;
 let score = 0;
+let highScore = 0;
 let velocityY = 0;
 let NetsElapsed = 0;
 let lastFrameTime = null;
+
+function updateHighScore() {
+    highScore = Math.max(highScore, score);
+    try {
+        const stored = Number(window.localStorage.getItem(highScoreStorageKey));
+        const savedScore = Number.isSafeInteger(stored) && stored > 0 ? stored : 0;
+        highScore = Math.max(highScore, savedScore);
+        if (highScore > savedScore) {
+            window.localStorage.setItem(highScoreStorageKey, String(highScore));
+        }
+    } catch {
+        // Keep the record for this session when storage is unavailable.
+    }
+    highScoreValue.textContent = String(highScore);
+}
 
 function useFish(strain) {
     selectedStrain = strain;
@@ -130,6 +148,11 @@ menuGrid.innerHTML = playerFish.map(strain => `
 `).join('');
 
 useFish(getSavedFish());
+updateHighScore();
+
+window.addEventListener('storage', event => {
+    if (event.key === highScoreStorageKey && event.newValue !== null) updateHighScore();
+});
 
 menuButton.addEventListener('click', () => {
     if (menuButton.hidden) return;
@@ -219,6 +242,7 @@ function advanceRound(elapsed) {
             Nets.passed = true;
         }
     }
+    if (score > highScore) updateHighScore();
     while (NetsArr.length && NetsArr[0].x + NetsArr[0].width < 0) {
         NetsArr.shift();
     }
@@ -252,7 +276,7 @@ function update(timestamp) {
         ctx.drawImage(floorBackgroundImage, floorX + width, floorY, width, floorHeight);
     }
     drawFish();
-/* making hitbox visible for testing purposes
+/* //making hitbox visible for testing purposes
     ctx.save();
     ctx.fillStyle = 'rgba(255, 0, 0, 0.2)';
     ctx.strokeStyle = '#ff0000';

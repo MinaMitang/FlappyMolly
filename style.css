@@ -42,6 +42,22 @@ button:focus-visible, canvas:focus-visible {
     touch-action: manipulation;
 }
 
+.high-score {
+    position: absolute;
+    z-index: 1;
+    top: 13%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0.25em 0.7em;
+    border-radius: 0.5em;
+    background: #195672;
+    color: white;
+    font-size: clamp(0.7rem, 3cqw, 1rem);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
 .game-button {
     border: 1px solid #195361;
     border-radius: 12px;
