@@ -20,8 +20,11 @@ const floorY = height - floorHeight;
 let floorX = 0;
 
 const scoreSound = new Audio('./SFX/bubble-sound.mp3');
+const deadSound = new Audio('./SFX/faah.mp3');
 scoreSound.preload = 'auto';
 scoreSound.volume = 0.5;
+deadSound.preload = 'auto';
+deadSound.volume = 0.5;
 
 const playerFish = [
     { name: 'Trico RedHead', image: 'images/TricoRH/TRH.png', sprite: 'images/TricoRH/TRHSprite.png' },
@@ -215,6 +218,10 @@ function detectCollision(player, net) {
 
 function endGame() {
     isGameOver = true;
+    deadSound.currentTime = 0;
+    deadSound.play().catch(error => {
+        console.warn('Could not play the dead sound', error);
+    });
     menuButton.hidden = false;
     gameOverScreen.hidden = false;
     restartButton.focus({ preventScroll: true });
