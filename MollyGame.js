@@ -1,8 +1,10 @@
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
-ctx.font = getComputedStyle(canvas).font;
-const width = canvas.width;
+// Keep gameplay in the original coordinate system. Only the camera changes size.
+const baseWidth = canvas.width;
 const height = canvas.height;
+let viewLeft = 0;
+let viewRight = baseWidth;
 const menuButton = document.getElementById('MenuBtn');
 const fishMenu = document.getElementById('fishMenu');
 const fishForm = document.getElementById('fishForm');
@@ -10,14 +12,14 @@ const menuGrid = fishForm.querySelector('.MenuGrid');
 const gameOverScreen = document.getElementById('gameOverScreen');
 const restartButton = document.getElementById('restartBtn');
 const swimHint = document.getElementById('swimHint');
+const scoreValue = document.getElementById('score');
 const highScoreValue = document.getElementById('highScore');
 const backgroundImage = loadImage('images/Background/BBG.png');
 const floorBackgroundImage = loadImage('images/Background/Floor.png');
 const backgroundSpeed = 40;
 let backgroundOffset = 0;
-const floorHeight = Math.round(width / 3); 
-const floorY = height - floorHeight;
-let floorX = 0;
+const floorHeight = baseWidth / 3;
+let floorOffset = 0;
 
 const scoreSound = new Audio('./SFX/scoreSound.mp3');
 const deadSound = new Audio('./SFX/faah.mp3');
@@ -41,26 +43,33 @@ const playerFish = [
     { name: 'Electric Blue', image: 'images/EBBM/EBBM.png', sprite: 'images/EBBM/EBBMSprite.png' }
 ];
 
-function drawBackground(elapsed) {
-    if (!imageReady(backgroundImage)) return;
+function resizeCanvas() {
+    const { clientWidth, clientHeight } = canvas;
+    if (!clientWidth || !clientHeight) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(clientWidth * ratio);
+    canvas.height = Math.round(clientHeight * ratio);
 
-    const scale = height / backgroundImage.naturalHeight;
-    const drawWidth = Math.round(backgroundImage.naturalWidth * scale * 0.5);
-    
-    if(!isGameOver){
-        backgroundOffset += backgroundSpeed * (elapsed / 1000);
-        backgroundOffset %= drawWidth;
+    const scale = canvas.height / height;
+    const viewWidth = canvas.width / scale;
+    // Leave room behind the fish on wide screens and keep its tail visible on phones.
+    viewLeft = Math.min(fish.x - 12, (baseWidth - viewWidth) * 0.2);
+    viewRight = viewLeft + viewWidth;
+    ctx.setTransform(scale, 0, 0, scale, -viewLeft * scale, 0);
+    drawScene();
+}
 
-        floorX += NetsSpeed; // NetsSpeed is -3, so the floor moves left.
-        if (floorX <= -width) {
-            floorX += width;
-        }
-
+function drawTiles(image, offset, tileHeight, widthScale = 1) {
+    if (!imageReady(image)) return;
+    const tileWidth = tileHeight * image.naturalWidth / image.naturalHeight * widthScale;
+    const firstX = Math.floor((viewLeft + offset) / tileWidth) * tileWidth - offset;
+    // Adjacent tiles must share a whole pixel edge, even at fractional zoom.
+    const scale = canvas.height / height;
+    const snapX = x => viewLeft + Math.round((x - viewLeft) * scale) / scale;
+    for (let x = firstX; x < viewRight; x += tileWidth) {
+        const left = snapX(x);
+        ctx.drawImage(image, left, height - tileHeight, snapX(x + tileWidth) - left, tileHeight);
     }
-
-    const x = -Math.floor(backgroundOffset);
-    ctx.drawImage(backgroundImage, x, 0, drawWidth, height);
-    ctx.drawImage(backgroundImage, x + drawWidth, 0, drawWidth, height);
 }
 
 
@@ -105,6 +114,8 @@ const NetsHeight = 712;
 const NetsGap = 200;
 const NetsSpeed = -3;
 const NetsInterval = 1700;
+const stepMs = 1000 / 60;
+const netSpacing = Math.round(NetsInterval / stepMs) * -NetsSpeed;
 const gravity = 0.3;
 const totalFrames = 3;
 const animationSpeed = 10;
@@ -120,7 +131,8 @@ let isGameStarted = false;
 let score = 0;
 let highScore = 0;
 let velocityY = 0;
-let NetsElapsed = 0;
+let nextNetX = baseWidth + netSpacing;
+let accumulatedTime = stepMs / 2;
 let lastFrameTime = null;
 
 function updateHighScore() {
@@ -204,11 +216,11 @@ function drawFish() {
     }
 }
 
-function placeNets() {
+function placeNets(x) {
     const topY = -NetsHeight / 4 - Math.random() * (NetsHeight / 2);
     NetsArr.push(
-        { image: topNetsImage, x: width, y: topY, width: NetsWidth, height: NetsHeight, passed: false },
-        { image: bottomNetsImage, x: width, y: topY + NetsHeight + NetsGap, width: NetsWidth, height: NetsHeight, passed: false }
+        { image: topNetsImage, x, y: topY, width: NetsWidth, height: NetsHeight, passed: false },
+        { image: bottomNetsImage, x, y: topY + NetsHeight + NetsGap, width: NetsWidth, height: NetsHeight, passed: false }
     );
 }
 
@@ -230,7 +242,7 @@ function endGame() {
     restartButton.focus({ preventScroll: true });
 }
 
-function advanceRound(elapsed) {
+function advanceRound() {
     velocityY += gravity;
     fish.y = Math.max(0, fish.y + velocityY);
     const hitboxBottom = fish.centerY + fish.hitboxRadius;
@@ -240,11 +252,12 @@ function advanceRound(elapsed) {
         return;
     }
 
-    NetsElapsed += elapsed;
-    if (NetsElapsed >= NetsInterval) {
-        NetsElapsed %= NetsInterval;
-        placeNets();
+    // Fill the visible distance without changing when each pair reaches the fish.
+    while (nextNetX + NetsSpeed <= viewRight) {
+        placeNets(nextNetX);
+        nextNetX += netSpacing;
     }
+    nextNetX += NetsSpeed;
 
     for (const Nets of NetsArr) {
         Nets.x += NetsSpeed;
@@ -255,6 +268,7 @@ function advanceRound(elapsed) {
             score += 0.5;
             Nets.passed = true;
             if (Number.isInteger(score)) {
+                scoreValue.textContent = String(score);
                 scoreSound.currentTime = 0;
                 scoreSound.play().catch(error => {
                     console.warn('Could not play the score sound', error);
@@ -263,38 +277,20 @@ function advanceRound(elapsed) {
         }
     }
     if (score > highScore) updateHighScore();
-    while (NetsArr.length && NetsArr[0].x + NetsArr[0].width < 0) {
+    while (NetsArr.length && NetsArr[0].x + NetsArr[0].width < viewLeft) {
         NetsArr.shift();
     }
 }
 
-function update(timestamp) {
-    requestAnimationFrame(update);
-    const elapsed = lastFrameTime === null ? 0 : timestamp - lastFrameTime;
-    lastFrameTime = timestamp;
-    if (fishMenu.open) return;
-
-    if (isGameStarted && !isGameOver) advanceRound(elapsed);
-    if (!isGameOver) {
-        frameCounter++;
-        if (frameCounter >= animationSpeed) {
-            currentFrame = (currentFrame + 1) % totalFrames;
-            frameCounter = 0;
-        }
-    }
-
-    ctx.clearRect(0, 0, width, height);
-    drawBackground(elapsed); //background moves with elapsed time
+function drawScene() {
+    ctx.clearRect(viewLeft, 0, viewRight - viewLeft, height);
+    drawTiles(backgroundImage, backgroundOffset, height, 0.5);
     for (const Nets of NetsArr) {
         if (imageReady(Nets.image)) {
             ctx.drawImage(Nets.image, Nets.x, Nets.y, Nets.width, Nets.height);
         }
     }
-    
-    if (imageReady(floorBackgroundImage)) {
-        ctx.drawImage(floorBackgroundImage, floorX, floorY, width, floorHeight);
-        ctx.drawImage(floorBackgroundImage, floorX + width, floorY, width, floorHeight);
-    }
+    drawTiles(floorBackgroundImage, floorOffset, floorHeight);
     drawFish();
 /* //making hitbox visible for testing purposes
     ctx.save();
@@ -307,13 +303,30 @@ function update(timestamp) {
     ctx.stroke();
     ctx.restore();
 */
-    ctx.fillStyle = 'white';
-    ctx.textAlign = 'center';
-    ctx.strokeStyle = 'black';
-    ctx.lineWidth = 5;
-    ctx.lineJoin = 'round';
-    ctx.strokeText(score, width / 2, 100);
-    ctx.fillText(score, width / 2, 100);
+}
+
+function update(timestamp) {
+    requestAnimationFrame(update);
+    const elapsed = lastFrameTime === null ? 0 : timestamp - lastFrameTime;
+    lastFrameTime = timestamp;
+    if (fishMenu.open) return;
+
+    // Run the original 60 Hz physics at the same speed on every display.
+    accumulatedTime += Math.min(elapsed, 100);
+    if (accumulatedTime < stepMs) return;
+    while (accumulatedTime >= stepMs) {
+        accumulatedTime -= stepMs;
+        if (isGameOver) continue;
+        if (isGameStarted) advanceRound();
+        backgroundOffset += backgroundSpeed * stepMs / 1000;
+        floorOffset = (floorOffset - NetsSpeed) % baseWidth;
+        frameCounter++;
+        if (frameCounter >= animationSpeed) {
+            currentFrame = (currentFrame + 1) % totalFrames;
+            frameCounter = 0;
+        }
+    }
+    drawScene();
 }
 
 function flap() {
@@ -346,12 +359,14 @@ canvas.addEventListener('pointerdown', event => {
 
 function restartGame() {
     score = 0;
+    scoreValue.textContent = '0';
     isGameOver = false;
     isGameStarted = false;
     fish.y = height / 2;
     velocityY = 0;
     NetsArr.length = 0;
-    NetsElapsed = 0;
+    nextNetX = baseWidth + netSpacing;
+    accumulatedTime = stepMs / 2;
     lastFrameTime = null;
     gameOverScreen.hidden = true;
     menuButton.hidden = false;
@@ -360,4 +375,5 @@ function restartGame() {
 }
 
 restartButton.addEventListener('click', restartGame);
+new ResizeObserver(resizeCanvas).observe(canvas);
 requestAnimationFrame(update);

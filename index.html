@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Flappy Molly</title>
     <link rel="icon" type="image/png" href="./images/Nyap.png">
     <link rel="stylesheet" href="style.css">
@@ -11,7 +11,10 @@
     <main class="game-container" aria-label="Flappy Molly">
         <canvas id="canvas" width="560" height="840" tabindex="0"
                 aria-label="Flappy Molly. Tap or press Space, W, or Up Arrow to swim."></canvas>
-        <p class="high-score">High score <span id="highScore">0</span></p>
+        <div class="scoreboard">
+            <output id="score" aria-label="Score">0</output>
+            <p class="high-score">High score <span id="highScore">0</span></p>
+        </div>
         <button type="button" class="game-button" id="MenuBtn" aria-haspopup="dialog" aria-controls="fishMenu">
             <span aria-hidden="true">☰</span> Menu
         </button>
