@@ -19,12 +19,15 @@ const floorHeight = Math.round(width / 3);
 const floorY = height - floorHeight;
 let floorX = 0;
 
-const scoreSound = new Audio('./SFX/bubble-sound.mp3');
+const scoreSound = new Audio('./SFX/scoreSound.mp3');
 const deadSound = new Audio('./SFX/faah.mp3');
+const flapSound = new Audio('./SFX/bubble-sound.mp3');
 scoreSound.preload = 'auto';
 scoreSound.volume = 0.5;
 deadSound.preload = 'auto';
 deadSound.volume = 0.5;
+flapSound.preload = 'auto';
+flapSound.volume = 0.5;
 
 const playerFish = [
     { name: 'Trico RedHead', image: 'images/TricoRH/TRH.png', sprite: 'images/TricoRH/TRHSprite.png' },
@@ -322,6 +325,11 @@ function flap() {
         canvas.focus({ preventScroll: true });
     }
     if (fish.y > 0) velocityY = -6;
+
+    flapSound.currentTime = 0;
+    flapSound.play().catch(error => {
+        console.warn('Could not play the flap sound', error);
+    });
 }
 
 window.addEventListener('keydown', event => {
