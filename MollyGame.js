@@ -111,7 +111,8 @@ const topNetsImage = loadImage('images/Nets/topNet.png');
 const bottomNetsImage = loadImage('images/Nets/bottomNet.png');
 const NetsWidth = 84;
 const NetsHeight = 712;
-const NetsGap = 200;
+const minGap = 140; // net gap is randomized between minGap and maxGap //const NetsGap = 200;
+const maxGap = 200;
 const NetsSpeed = -3;
 const NetsInterval = 1700;
 const stepMs = 1000 / 60;
@@ -217,7 +218,10 @@ function drawFish() {
 }
 
 function placeNets(x) {
+    const NetsGap = Math.floor(Math.random() * (maxGap - minGap + 1)) + minGap;
+
     const topY = -NetsHeight / 4 - Math.random() * (NetsHeight / 2);
+
     NetsArr.push(
         { image: topNetsImage, x, y: topY, width: NetsWidth, height: NetsHeight, passed: false },
         { image: bottomNetsImage, x, y: topY + NetsHeight + NetsGap, width: NetsWidth, height: NetsHeight, passed: false }
