@@ -22,7 +22,7 @@ const floorHeight = baseWidth / 3;
 let floorOffset = 0;
 
 const scoreSound = new Audio('./SFX/scoreSound.mp3');
-const deadSound = new Audio('./SFX/faah.mp3');
+const deadSound = new Audio('./SFX/Faah.mp3');
 const flapSound = new Audio('./SFX/bubble-sound.mp3');
 scoreSound.preload = 'auto';
 scoreSound.volume = 0.5;
